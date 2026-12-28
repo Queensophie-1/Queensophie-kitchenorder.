@@ -1,580 +1,506 @@
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>酥妃皇后廚房落貨</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif; -webkit-tap-highlight-color: transparent; }
-        .hide-scrollbar::-webkit-scrollbar { display: none; }
-        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>店舖包裝落貨表</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --card: #FFFFFF;
+      --primary: #4A3222;
+      --accent: #D97736;
+      --accent-soft: #FFF1E6;
+      --border: #E6DDD2;
+      --text: #2C1E14;
+      --muted: #7C6A5D;
+      --danger: #C62828;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 120px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #FFF;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .icon-btn {
+      background: rgba(255,255,255,0.15);
+      color: #FFF;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tabs {
+      display: flex;
+      background: #EFE7DC;
+      padding: 6px;
+      gap: 6px;
+      position: sticky;
+      top: 52px;
+      z-index: 15;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input[type="text"], input[type="date"], input[type="url"], textarea, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #FFFDFB;
+      color: var(--text);
+    }
+    textarea { min-height: 68px; resize: vertical; }
+    .branch-group { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .branch-btn {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFF;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .branch-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFF;
+    }
+    .item-row {
+      padding: 11px 0;
+      border-top: 1px dashed var(--border);
+    }
+    .item-row:first-of-type { border-top: none; padding-top: 0; }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .item-name { font-size: 15px; font-weight: 600; }
+    .item-unit { font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .stepper { display: flex; align-items: center; gap: 6px; }
+    .step-btn, .reset-btn {
+      border: 1px solid var(--border);
+      background: #FFF;
+      color: var(--primary);
+      border-radius: 8px;
+      height: 32px;
+      min-width: 32px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-btn { font-size: 12px; padding: 0 8px; color: var(--muted); }
+    .qty-badge {
+      min-width: 42px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q-btn {
+      flex: 1;
+      min-width: 44px;
+      padding: 7px 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .q-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .bottom-bar {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px 14px;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.08);
+      z-index: 25;
+    }
+    .summary-line {
+      max-width: 720px;
+      margin: 0 auto 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .action-row {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.25fr;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 12px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-wa { background: #25D366; color: #FFF; }
+    .btn-copy { background: #EFE7DC; color: var(--primary); }
+    .btn-cloud { background: var(--primary); color: #FFF; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .toast {
+      position: fixed;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #222;
+      color: #FFF;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 50;
+      display: none;
+      white-space: nowrap;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 460px;
+    }
+    .history-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #FFFDFB;
+    }
+    .history-meta { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+    .history-items { font-size: 13px; color: var(--text); white-space: pre-line; }
+    .row-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .small-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="bg-amber-50/40 text-stone-800 pb-28">
+<body>
+  <header>
+    <h1>店舖包裝落貨表</h1>
+    <button class="icon-btn" onclick="openSettings()">設定</button>
+  </header>
 
-    <!-- 頁首 -->
-    <header class="bg-gradient-to-r from-[#3a2a14] to-[#5c4322] text-white sticky top-0 z-30 shadow-md">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-                <!-- 公司 Logo：請將你的 Logo 圖片命名為 logo.png 並與 index.html 放在同一個資料夾 -->
-                <div class="h-11 px-1.5 rounded-xl bg-[#3a2a14] shadow-sm flex items-center justify-center overflow-hidden shrink-0 border border-amber-300/40">
-                    <img src="logo.png" alt="Queen Sophie 酥妃皇后" class="h-full w-auto max-w-[140px] object-contain"
-                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
-                    <div class="hidden flex items-center gap-1.5 px-1">
-                        <svg class="w-6 h-6 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
-                        </svg>
-                        <span class="text-xs font-bold text-amber-200 whitespace-nowrap">Queen Sophie</span>
-                    </div>
-                </div>
-                <div class="min-w-0">
-                    <h1 id="pageTitle" class="text-base sm:text-lg font-bold tracking-wide truncate">酥妃皇后廚房落貨</h1>
-                    <p class="text-xs text-amber-100/90 mt-0.5">共 <span id="totalItemsCount">0</span> 項貨品 · 已選 <span id="headerSelectedCount" class="font-bold text-white">0</span> 項</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="clearAllOrders()" class="text-xs bg-black/25 hover:bg-black/40 px-2.5 py-1.5 rounded-lg transition">清空</button>
-                <button onclick="openSummaryModal()" class="text-xs bg-amber-100 text-[#3a2a14] font-bold px-3 py-1.5 rounded-lg shadow-sm hover:bg-white transition">預覽單據</button>
-            </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabOrderBtn" onclick="switchTab('order')">填寫落貨表</button>
+    <button class="tab-btn" id="tabHistoryBtn" onclick="switchTab('history')">歷史紀錄與匯出</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <main id="orderView">
+    <div class="card">
+      <div class="card-title">
+        <span>基本資料</span>
+        <button class="small-btn" onclick="resetForm()">清空表單</button>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>分店</label>
+        <div class="branch-group">
+          <button type="button" class="branch-btn active" data-branch="九龍城" onclick="setBranch('九龍城')">九龍城</button>
+          <button type="button" class="branch-btn" data-branch="上環" onclick="setBranch('上環')">上環</button>
         </div>
-
-        <!-- 搜尋列 -->
-        <div class="max-w-3xl mx-auto px-4 pb-2.5">
-            <input id="searchInput" type="text" placeholder="🔍 搜尋產品名稱或分類..." oninput="renderItems()"
-                class="w-full px-3.5 py-2 rounded-xl text-sm text-stone-800 bg-white/95 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-amber-300 shadow-inner">
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div>
+          <label for="orderDate">落貨日子</label>
+          <input type="date" id="orderDate" />
         </div>
-
-        <!-- 分類標籤 -->
-        <div id="categoryTabs" class="max-w-3xl mx-auto px-4 pb-2.5 flex gap-2 overflow-x-auto hide-scrollbar">
-            <!-- JS 動態生成 -->
+        <div>
+          <label for="staffName">落貨同事</label>
+          <input type="text" id="staffName" placeholder="例如：阿明" />
         </div>
-    </header>
-
-    <!-- 主內容區 -->
-    <main class="max-w-3xl mx-auto px-4 pt-3 space-y-3">
-
-        <!-- 落單人 / 整體備註（可摺疊） -->
-        <details open class="bg-white rounded-2xl shadow-sm border border-amber-100 overflow-hidden">
-            <summary class="px-4 py-2.5 text-sm font-medium text-amber-900 cursor-pointer select-none flex items-center justify-between">
-                <span>📝 分店 / 落貨日子 / 備註</span>
-                <span class="text-xs text-stone-400">點按收起</span>
-            </summary>
-            <div class="px-4 pb-3 pt-2 border-t border-amber-50 space-y-2.5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label for="orderBranch" class="block text-xs font-medium text-stone-500 mb-1">分店</label>
-                        <input id="orderBranch" type="text" value="上環" placeholder="例如：上環"
-                            oninput="saveMeta()"
-                            class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
-                    </div>
-                    <div>
-                        <label for="orderDate" class="block text-xs font-medium text-stone-500 mb-1">落貨日子</label>
-                        <input id="orderDate" type="date"
-                            oninput="saveMeta()"
-                            class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400 bg-white">
-                    </div>
-                </div>
-                <input id="orderPerson" type="text" placeholder="落單人姓名（選填，例如：阿明）"
-                    oninput="saveMeta()"
-                    class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400">
-                <textarea id="orderNote" rows="2" placeholder="整體備註（選填，例如：急單、唔要碎裂等）"
-                    oninput="saveMeta()"
-                    class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
-            </div>
-        </details>
-
-        <!-- 貨品表格容器 -->
-        <div id="itemsContainer" class="space-y-4">
-            <!-- JS 動態渲染 -->
-        </div>
-    </main>
-
-    <!-- 底部浮動欄 -->
-    <div class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t border-amber-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] z-30">
-        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <div class="text-sm">
-                <span class="text-stone-500">已選貨品：</span>
-                <span id="bottomSelectedCount" class="font-bold text-amber-800 text-base">0</span>
-                <span class="text-stone-500 text-xs"> 項</span>
-            </div>
-            <div class="flex gap-2">
-                <button onclick="exportCSV()" class="px-3 py-2 rounded-xl border border-amber-200 text-amber-800 bg-amber-50 hover:bg-amber-100 text-xs font-bold transition">匯出 CSV</button>
-                <button onclick="openSummaryModal()" class="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-sm font-bold shadow-sm transition">預覽並送出</button>
-            </div>
-        </div>
+      </div>
+      <div>
+        <label for="orderNote">備註</label>
+        <textarea id="orderNote" placeholder="如有特別要求可寫喺度"></textarea>
+      </div>
     </div>
 
-    <!-- 單據預覽 Modal -->
-    <div id="summaryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div class="px-4 py-3 bg-amber-800 text-white flex items-center justify-between">
-                <h2 class="font-bold text-base">執貨單預覽</h2>
-                <button onclick="closeSummaryModal()" class="text-amber-100 hover:text-white text-xl leading-none">&times;</button>
-            </div>
-            <div class="p-4 overflow-y-auto flex-1">
-                <textarea id="summaryText" readonly rows="14"
-                    class="w-full p-3 text-sm bg-stone-50 border border-stone-200 rounded-xl font-mono text-stone-800 focus:outline-none"></textarea>
-            </div>
-            <div class="p-4 border-t border-stone-100 flex flex-col gap-2">
-                <button id="saveCloudBtn" onclick="submitToGoogleSheet()" class="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition shadow-sm">☁️ 儲存到雲端 (Google Sheets)</button>
-                <div class="flex gap-2">
-                    <button onclick="copySummaryText()" class="flex-1 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm transition">一鍵複製文字</button>
-                    <button onclick="shareWhatsApp()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">傳送到 WhatsApp</button>
-                </div>
-            </div>
+    <div id="categoriesContainer"></div>
+  </main>
+
+  <main id="historyView" style="display:none;">
+    <div class="card">
+      <div class="card-title">
+        <span>歷史紀錄</span>
+        <div style="display:flex; gap:6px;">
+          <button class="small-btn" onclick="exportCSV()">匯出 CSV</button>
+          <button class="small-btn" style="color:var(--danger);" onclick="clearHistory()">清空紀錄</button>
         </div>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label for="filterBranch">篩選分店</label>
+        <select id="filterBranch" onchange="renderHistory()">
+          <option value="ALL">全部</option>
+          <option value="九龍城">九龍城</option>
+          <option value="上環">上環</option>
+        </select>
+      </div>
+      <div id="historyList"></div>
     </div>
+  </main>
 
-    <!-- 提示訊息 Toast -->
-    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 bg-stone-900/90 text-white text-xs px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50">
-        已複製！
+  <div class="bottom-bar">
+    <div class="summary-line">
+      <span id="summaryCount">已選品項：0</span>
+      <span id="summaryTotal">總數量：0</span>
     </div>
+    <div class="action-row">
+      <button class="btn btn-wa" onclick="sendWhatsApp()">發送 WhatsApp</button>
+      <button class="btn btn-copy" onclick="copyText()">複製文字</button>
+      <button class="btn btn-cloud" id="uploadBtn" onclick="uploadCloud()">上傳雲端並紀錄</button>
+    </div>
+  </div>
 
-    <script>
-        const DEFAULT_TITLE = '酥妃皇后廚房落貨';
-        const STORAGE_KEY_ORDERS = 'sophie_kitchen_orders_v2';
-        const STORAGE_KEY_META = 'sophie_kitchen_meta_v2';
-        // 請將下面引號入面嘅文字，換成你部署 Google Apps Script 後攞到嘅「網頁應用程式網址」
-        const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwXmfq4AzEkqlpeu6Xz3N9EJmN1CnTgualJxlckeBMqAjmunle6e57mUCS5wJd4w2vGfA/exec';
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 style="margin:0 0 10px; color:var(--primary);">Google Sheets 連線設定</h3>
+      <label for="scriptUrlInput">Google Apps Script Web App 網址</label>
+      <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="row-actions" style="margin-top:14px; justify-content:flex-end;">
+        <button class="small-btn" onclick="resetDefaultUrl()">恢復預設網址</button>
+        <button class="small-btn" onclick="closeSettings()">取消</button>
+        <button class="small-btn" style="background:var(--primary); color:#FFF;" onclick="saveSettings()">儲存</button>
+      </div>
+    </div>
+  </div>
 
-        const DEFAULT_ITEMS = [
-            // 撻皮 (1-2)
-            { id: 1, category: '撻皮', name: '5號仔（箱）', quickQtys: [2, 4, 6, 8, 10] },
-            { id: 2, category: '撻皮', name: '7號仔（箱）', quickQtys: [2, 4, 6, 8, 10] },
-            // 撻水 (3-8)
-            { id: 3, category: '撻水', name: '原味（兜）' },
-            { id: 4, category: '撻水', name: '鮮奶（兜）' },
-            { id: 5, category: '撻水', name: '伯爵茶（兜）' },
-            { id: 6, category: '撻水', name: '泰茶（兜）' },
-            { id: 7, category: '撻水', name: '綠茶（兜）' },
-            { id: 8, category: '撻水', name: '葡水（兜）' },
-            // 手工撻 (30-37)
-            { id: 30, category: '手工撻', name: '開心果杏仁底 ➕面（件）' },
-            { id: 31, category: '手工撻', name: '果仁（件）' },
-            { id: 32, category: '手工撻', name: '蘋果（件）' },
-            { id: 33, category: '手工撻', name: '原味杏仁底（件）' },
-            { id: 34, category: '手工撻', name: '朱古力杏仁底（件）' },
-            { id: 35, category: '手工撻', name: '伯爵茶杏仁底（件）' },
-            { id: 36, category: '手工撻', name: '咖啡杏仁底（件）' },
-            { id: 37, category: '手工撻', name: '綠茶杏仁底（件）' },
-            // 窩夫 (38-43)
-            { id: 38, category: '窩夫', name: '黑糖綠茶（塊）' },
-            { id: 39, category: '窩夫', name: '鐵觀音（塊）' },
-            { id: 40, category: '窩夫', name: '咖啡（塊）' },
-            { id: 41, category: '窩夫', name: '伯爵茶（塊）' },
-            { id: 42, category: '窩夫', name: '原味（塊）' },
-            { id: 43, category: '窩夫', name: '朱古力（塊）' },
-            // 生果 (44-49)
-            { id: 44, category: '生果', name: '士多（盒）' },
-            { id: 45, category: '生果', name: '紅桑（盒）' },
-            { id: 46, category: '生果', name: '黑桑（盒）' },
-            { id: 47, category: '生果', name: '車厘子（盒）' },
-            { id: 48, category: '生果', name: '藍莓（盒）' },
-            { id: 49, category: '生果', name: '罐頭桃（罐）' },
-            // 朱古力 (50-55)
-            { id: 50, category: '朱古力', name: '綠茶（包）' },
-            { id: 51, category: '朱古力', name: '焙茶（包）' },
-            { id: 52, category: '朱古力', name: '士多（包）' },
-            { id: 53, category: '朱古力', name: '香蕉（包）' },
-            // 其他 (56-68, 126-127)
-            { id: 56, category: '其他', name: '手套S碼' },
-            { id: 57, category: '其他', name: '手套M碼' },
-            { id: 58, category: '其他', name: '手套L碼' },
-            { id: 59, category: '其他', name: '白色撻紙' },
-            { id: 60, category: '其他', name: '黑色撻紙' },
-            { id: 61, category: '其他', name: '糖粉（黑➕白）' },
-            { id: 62, category: '其他', name: '朱古力粉' },
-            { id: 63, category: '其他', name: '果膠' },
-            { id: 64, category: '其他', name: '果仁粒' },
-            { id: 65, category: '其他', name: '焦糖榛子粒' },
-            { id: 66, category: '其他', name: '黑糖麻糬' },
-            { id: 67, category: '其他', name: '白玉麻糬' },
-            { id: 68, category: '其他', name: '黑色大垃圾袋' },
-            { id: 126, category: '其他', name: '朱古力脆米（盒）' },
-            { id: 127, category: '其他', name: '朱古力脆格（盒）' },
-            // 泡芙 (69-75)
-            { id: 69, category: '泡芙', name: '朱古力（條）' },
-            { id: 70, category: '泡芙', name: '藍莓（條）' },
-            { id: 71, category: '泡芙', name: '士多啤梨（條）' },
-            { id: 72, category: '泡芙', name: '芒果（條）' },
-            { id: 73, category: '泡芙', name: '香蕉朱古力（條）' },
-            { id: 74, category: '泡芙', name: '榛子（條）' },
-            { id: 75, category: '泡芙', name: '抹茶紅豆（條）' },
-            // 曲奇 (76-80)
-            { id: 76, category: '曲奇', name: '布朗尼（塊）' },
-            { id: 77, category: '曲奇', name: '燕麥（塊）' },
-            { id: 78, category: '曲奇', name: '朱古力（塊）' },
-            { id: 79, category: '曲奇', name: '果仁（塊）' },
-            { id: 80, category: '曲奇', name: '蘋果（塊）' },
-            // 芝士仔 (81-94)
-            { id: 81, category: '芝士仔', name: '波子汽水（個）' },
-            { id: 82, category: '芝士仔', name: '朱古力（個）' },
-            { id: 83, category: '芝士仔', name: '抹茶（個）' },
-            { id: 84, category: '芝士仔', name: '榛子咖啡（個）' },
-            { id: 85, category: '芝士仔', name: '開心果（個）' },
-            { id: 86, category: '芝士仔', name: '芝麻（個）' },
-            { id: 87, category: '芝士仔', name: '芒果（個）' },
-            { id: 88, category: '芝士仔', name: '草莓（個）' },
-            { id: 89, category: '芝士仔', name: '水蜜桃（個）' },
-            { id: 90, category: '芝士仔', name: '柚子檸檬（個）' },
-            { id: 91, category: '芝士仔', name: '伯爵蘋果（個）' },
-            { id: 92, category: '芝士仔', name: '藍莓朱古力（個）' },
-            { id: 93, category: '芝士仔', name: '提拉米蘇（個）' },
-            { id: 94, category: '芝士仔', name: '香草百香果（個）' },
-            // 扁牛角 (95-102)
-            { id: 95, category: '扁牛角', name: '朱古力果仁（塊）' },
-            { id: 96, category: '扁牛角', name: '牛奶朱古力（塊）' },
-            { id: 97, category: '扁牛角', name: '香蕉朱古力（塊）' },
-            { id: 98, category: '扁牛角', name: '覆盆子（塊）' },
-            { id: 99, category: '扁牛角', name: '抹茶（塊）' },
-            { id: 100, category: '扁牛角', name: '玄米玫瑰（塊）' },
-            { id: 101, category: '扁牛角', name: '紅莓焙茶（塊）' },
-            { id: 102, category: '扁牛角', name: '原味（塊）' },
-            // 吉拿棒 (103-113)
-            { id: 103, category: '吉拿棒', name: '原味（條）' },
-            { id: 104, category: '吉拿棒', name: '百香果焙茶（條）' },
-            { id: 105, category: '吉拿棒', name: '火龍果玄米茶（條）' },
-            { id: 106, category: '吉拿棒', name: '榛子牛奶（條）' },
-            { id: 107, category: '吉拿棒', name: '芒果綠茶（條）' },
-            { id: 108, category: '吉拿棒', name: '士多啤梨雜莓香蕉朱古力（條）' },
-            { id: 109, category: '吉拿棒', name: '朱古力開心果（條）' },
-            { id: 110, category: '吉拿棒', name: '杏仁朱古力（條）' },
-            { id: 111, category: '吉拿棒', name: '蔓越野莓（條）' },
-            { id: 112, category: '吉拿棒', name: '芭樂檸檬（條）' },
-            // 套裝 (114-125)
-            { id: 114, category: '套裝', name: '8件扁牛角套裝（盒）' },
-            { id: 115, category: '套裝', name: '40件扁牛角套裝（盒）' },
-            { id: 116, category: '套裝', name: '6件千層窩夫套裝（盒）' },
-            { id: 125, category: '套裝', name: '吉拿棒套裝（盒）' },
-            // 千層窩夫 (117-124)
-            { id: 117, category: '千層窩夫', name: '檸檬血橙千層窩夫（件）' },
-            { id: 118, category: '千層窩夫', name: '提拉米蘇千層窩夫（件）' },
-            { id: 119, category: '千層窩夫', name: '開心果千層窩夫（件）' },
-            { id: 120, category: '千層窩夫', name: '焙茶藍莓千層窩夫（件）' },
-            { id: 121, category: '千層窩夫', name: '草莓抹茶千尋窩夫（件）' },
-            { id: 122, category: '千層窩夫', name: '焦糖伯爵千層窩夫（件）' },
-            { id: 123, category: '千層窩夫', name: '薄荷朱古力千層窩夫（件）' },
-            { id: 124, category: '千層窩夫', name: '朱古力雜莓千層窩夫（件）' }
-        ];
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzWC1VM8mv5Vi-Fmzqeu45-70O8ITEVcteUtscHitRXwcH8-qYwcDen_311e8kEgHgNjQ/exec";
+    const STORAGE_URL_KEY = "store_packaging_script_url_v1";
+    const STORAGE_HISTORY_KEY = "store_packaging_history_v1";
+    const QUICK_QTY = [2, 4, 6, 8, 10];
 
-        const CATEGORIES = ['全部', ...Array.from(new Set(DEFAULT_ITEMS.map(i => i.category)))];
-        let activeCategory = '全部';
-        let orders = {}; // { id: { qty: number, note: string } }
+    const CATALOG = [
+      {
+        category: "紙/膠袋",
+        items: [
+          { name: "一個裝", unit: "扎" },
+          { name: "2個裝麵包", unit: "扎" },
+          { name: "3個裝手提袋", unit: "扎" },
+          { name: "6個裝手提袋", unit: "扎" },
+          { name: "透明膠袋", unit: "扎" },
+          { name: "12個裝膠袋", unit: "扎" },
+          { name: "Pizza box 大膠袋", unit: "扎" },
+          { name: "入扁牛透明袋", unit: "包" }
+        ]
+      },
+      {
+        category: "紙盒",
+        items: [
+          { name: "3個裝盒", unit: "疊" },
+          { name: "4個裝盒", unit: "疊" },
+          { name: "6個裝盒", unit: "疊" },
+          { name: "12個裝熱撻盒", unit: "疊" },
+          { name: "12個裝芝士仔/手工撻", unit: "疊" },
+          { name: "25個裝Pizza box", unit: "疊" },
+          { name: "獨立吉拿棒盒", unit: "疊" },
+          { name: "長方形細盒", unit: "疊" }
+        ]
+      },
+      {
+        category: "其他",
+        items: [
+          { name: "店面紙巾", unit: "包" },
+          { name: "抹手紙", unit: "包" },
+          { name: "透明手套S碼", unit: "盒" },
+          { name: "透明手套M碼", unit: "盒" },
+          { name: "透明手套L碼", unit: "盒" },
+          { name: "黑色垃圾袋", unit: "包" },
+          { name: "綠色層架", unit: "個" },
+          { name: "白色層架", unit: "個" },
+          { name: "大膠紙", unit: "卷" },
+          { name: "細膠紙", unit: "條" },
+          { name: "生日牌", unit: "個" },
+          { name: "蠟燭", unit: "枝" },
+          { name: "手寫價簽牌", unit: "疊" },
+          { name: "大機紙", unit: "條" },
+          { name: "細機紙", unit: "條" },
+          { name: "樓面毛巾", unit: "條" },
+          { name: "百潔布", unit: "舊" },
+          { name: "原子筆", unit: "枝" },
+          { name: "marker筆", unit: "枝" },
+          { name: "塗改帶", unit: "枝" }
+        ]
+      },
+      {
+        category: "曲奇/蛋卷",
+        items: [
+          { name: "海鹽芝士蛋卷", unit: "罐" },
+          { name: "草莓", unit: "罐" },
+          { name: "鹹蛋黃", unit: "罐" },
+          { name: "牛油曲奇", unit: "罐" },
+          { name: "煙肉芝士餅", unit: "盒" },
+          { name: "曲奇貼紙", unit: "疊" },
+          { name: "蛋卷貼紙", unit: "疊" }
+        ]
+      },
+      {
+        category: "飲品",
+        title: "飲品：單盒（枝）",
+        items: [
+          { name: "牛奶咖啡", unit: "枝" },
+          { name: "雲呢拿", unit: "枝" },
+          { name: "美式", unit: "枝" },
+          { name: "礦泉水", unit: "枝" },
+          { name: "藍莓白茶", unit: "枝" },
+          { name: "黑烏龍茶", unit: "枝" },
+          { name: "蜂蜜綠茶", unit: "枝" },
+          { name: "檸檬紅茶", unit: "枝" }
+        ]
+      },
+      {
+        category: "套裝",
+        title: "套裝：單盒（盒）",
+        items: [
+          { name: "12件吉拿棒套裝", unit: "盒" },
+          { name: "40件吉拿棒套裝", unit: "盒" },
+          { name: "8件扁牛角套裝", unit: "盒" },
+          { name: "40件扁牛角套裝", unit: "盒" },
+          { name: "6件千層窩夫套裝", unit: "盒" }
+        ]
+      }
+    ];
 
-        function init() {
-            try {
-                orders = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS)) || {};
-                const meta = JSON.parse(localStorage.getItem(STORAGE_KEY_META)) || {};
-                document.getElementById('orderBranch').value = meta.branch !== undefined ? meta.branch : '上環';
-                if (meta.date) {
-                    document.getElementById('orderDate').value = meta.date;
-                } else {
-                    const today = new Date();
-                    const yyyy = today.getFullYear();
-                    const mm = String(today.getMonth() + 1).padStart(2, '0');
-                    const dd = String(today.getDate()).padStart(2, '0');
-                    document.getElementById('orderDate').value = `${yyyy}-${mm}-${dd}`;
-                }
-                if (meta.person) document.getElementById('orderPerson').value = meta.person;
-                if (meta.note) document.getElementById('orderNote').value = meta.note;
-            } catch (e) {
-                orders = {};
-            }
-            document.getElementById('totalItemsCount').textContent = DEFAULT_ITEMS.length;
-            renderTabs();
-            renderItems();
-            updateCounts();
-        }
+    let currentBranch = "九龍城";
+    let quantities = {};
 
-        function saveOrders() {
-            localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
-            updateCounts();
-        }
+    function itemKey(item) {
+      return item.unit ? `${item.name} (${item.unit})` : item.name;
+    }
 
-        function saveMeta() {
-            const meta = {
-                branch: document.getElementById('orderBranch').value,
-                date: document.getElementById('orderDate').value,
-                person: document.getElementById('orderPerson').value,
-                note: document.getElementById('orderNote').value
-            };
-            localStorage.setItem(STORAGE_KEY_META, JSON.stringify(meta));
-        }
+    function getTodayStr() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
 
-        function renderTabs() {
-            const container = document.getElementById('categoryTabs');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = cat === activeCategory;
-                return `<button onclick="setCategory('${cat}')" class="shrink-0 px-3 py-1 rounded-full text-xs font-medium transition ${
-                    isActive
-                        ? 'bg-white text-amber-800 shadow-sm'
-                        : 'bg-amber-900/40 text-amber-50 hover:bg-amber-900/60'
-                }">${cat}</button>`;
-            }).join('');
-        }
+    function init() {
+      document.getElementById("orderDate").value = getTodayStr();
+      renderCatalog();
+      updateSummary();
+    }
 
-        function setCategory(cat) {
-            activeCategory = cat;
-            renderTabs();
-            renderItems();
-        }
+    function resetForm(keepBranch = true) {
+      quantities = {};
+      document.getElementById("staffName").value = "";
+      document.getElementById("orderNote").value = "";
+      document.getElementById("orderDate").value = getTodayStr();
+      if (!keepBranch) setBranch("九龍城");
+      renderCatalog();
+      updateSummary();
+      showToast("已清空表單");
+    }
 
-        function renderItems() {
-            const query = document.getElementById('searchInput').value.trim().toLowerCase();
-            const container = document.getElementById('itemsContainer');
+    function getScriptUrl() {
+      return (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_SCRIPT_URL).trim();
+    }
 
-            const filtered = DEFAULT_ITEMS.filter(item => {
-                const matchCat = activeCategory === '全部' || item.category === activeCategory;
-                const matchQuery = !query || item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
-                return matchCat && matchQuery;
-            });
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 2400);
+    }
 
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-stone-400 text-sm border border-amber-100">搵唔到相關貨品</div>`;
-                return;
-            }
+    function switchTab(tab) {
+      const isOrder = tab === "order";
+      document.getElementById("orderView").style.display = isOrder ? "block" : "none";
+      document.getElementById("historyView").style.display = isOrder ? "none" : "block";
+      document.getElementById("tabOrderBtn").classList.toggle("active", isOrder);
+      document.getElementById("tabHistoryBtn").classList.toggle("active", !isOrder);
+      if (!isOrder) renderHistory();
+    }
 
-            // 按分類分組
-            const groups = {};
-            filtered.forEach(item => {
-                if (!groups[item.category]) groups[item.category] = [];
-                groups[item.category].push(item);
-            });
+    function setBranch(branch) {
+      currentBranch = branch;
+      document.querySelectorAll(".branch-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.branch === branch);
+      });
+    }
 
-            container.innerHTML = Object.entries(groups).map(([cat, items]) => `
-                <section class="bg-white rounded-2xl shadow-sm border border-amber-100 overflow-hidden">
-                    <div class="bg-amber-50/90 px-4 py-2 border-b border-amber-100 flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-amber-900">${cat}</h2>
-                        <span class="text-xs text-amber-700/80">${items.length} 項</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left border-collapse">
-                            <tbody class="divide-y divide-stone-100">
-                                ${items.map(item => {
-                                    const qty = (orders[item.id] && orders[item.id].qty) ? orders[item.id].qty : 0;
-                                    const rowHighlight = qty > 0 ? 'bg-amber-50/60' : '';
-                                    return `
-                                    <tr id="row-${item.id}" class="${rowHighlight} transition-colors">
-                                        <td class="pl-4 pr-2 py-3 align-middle">
-                                            <div class="font-medium text-stone-800 leading-snug">${item.name}</div>
-                                            <div class="flex flex-wrap gap-1.5 mt-1.5">
-                                                ${(item.quickQtys || [2, 4, 6, 8, 10]).map(n => `
-                                                    <button type="button" onclick="setQty(${item.id}, ${n})"
-                                                        class="px-2 py-0.5 text-xs font-medium rounded-lg border border-amber-200 bg-amber-50/70 text-amber-800 hover:bg-amber-100 active:bg-amber-200 transition">${n}</button>
-                                                `).join('')}
-                                            </div>
-                                        </td>
-                                        <td class="pr-4 pl-2 py-3 align-middle w-32 text-right">
-                                            <div class="inline-flex items-center rounded-xl border border-stone-200 bg-white overflow-hidden shadow-sm">
-                                                <button onclick="changeQty(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center text-stone-600 hover:bg-stone-100 active:bg-stone-200 font-bold text-base select-none">−</button>
-                                                <input id="qty-${item.id}" type="number" min="0" value="${qty === 0 ? '' : qty}" placeholder="0"
-                                                    onchange="setQty(${item.id}, this.value)"
-                                                    class="w-10 h-8 text-center text-sm font-bold text-amber-900 focus:outline-none bg-transparent">
-                                                <button onclick="changeQty(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center text-amber-800 hover:bg-amber-50 active:bg-amber-100 font-bold text-base select-none">+</button>
-                                            </div>
-                                        </td>
-                                    </tr>`;
-                                }).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            `).join('');
-        }
-
-        function changeQty(id, delta) {
-            const current = (orders[id] && orders[id].qty) ? Number(orders[id].qty) : 0;
-            const next = Math.max(0, current + delta);
-            setQty(id, next);
-        }
-
-        function setQty(id, value) {
-            const num = Math.max(0, parseInt(value, 10) || 0);
-            if (num === 0) {
-                delete orders[id];
-            } else {
-                orders[id] = { qty: num };
-            }
-            const input = document.getElementById(`qty-${id}`);
-            if (input) input.value = num === 0 ? '' : num;
-            const row = document.getElementById(`row-${id}`);
-            if (row) {
-                if (num > 0) row.classList.add('bg-amber-50/60');
-                else row.classList.remove('bg-amber-50/60');
-            }
-            saveOrders();
-        }
-
-        function updateCounts() {
-            const count = Object.values(orders).filter(o => o && o.qty > 0).length;
-            document.getElementById('headerSelectedCount').textContent = count;
-            document.getElementById('bottomSelectedCount').textContent = count;
-        }
-
-        function clearAllOrders() {
-            if (!confirm('確定要清空所有已輸入嘅數量？')) return;
-            orders = {};
-            saveOrders();
-            renderItems();
-            showToast('已清空所有數量');
-        }
-
-        function buildSummaryText() {
-            const branch = document.getElementById('orderBranch').value.trim();
-            const date = document.getElementById('orderDate').value.trim();
-            const person = document.getElementById('orderPerson').value.trim();
-            const note = document.getElementById('orderNote').value.trim();
-            const lines = [`【${DEFAULT_TITLE}】`];
-            if (branch) lines.push(`分店：${branch}`);
-            if (date) lines.push(`落貨日子：${date}`);
-            if (person) lines.push(`落單人：${person}`);
-            if (note) lines.push(`備註：${note}`);
-            lines.push('━━━━━━━━━━━━');
-
-            let totalItems = 0;
-            const groups = {};
-            DEFAULT_ITEMS.forEach(item => {
-                const o = orders[item.id];
-                if (o && o.qty > 0) {
-                    if (!groups[item.category]) groups[item.category] = [];
-                    groups[item.category].push(`• ${item.name}：${o.qty}`);
-                    totalItems++;
-                }
-            });
-
-            if (totalItems === 0) {
-                return '（尚未選擇任何貨品）';
-            }
-
-            Object.entries(groups).forEach(([cat, items]) => {
-                lines.push(`\n《${cat}》`);
-                items.forEach(line => lines.push(line));
-            });
-
-            lines.push(`\n━━━━━━━━━━━━`);
-            lines.push(`合共：${totalItems} 項貨品`);
-            return lines.join('\n');
-        }
-
-        function openSummaryModal() {
-            document.getElementById('summaryText').value = buildSummaryText();
-            const modal = document.getElementById('summaryModal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSummaryModal() {
-            const modal = document.getElementById('summaryModal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function copySummaryText() {
-            const text = document.getElementById('summaryText').value;
-            navigator.clipboard.writeText(text).then(() => {
-                showToast('已複製執貨單文字！');
-            }).catch(() => {
-                const ta = document.getElementById('summaryText');
-                ta.select();
-                document.execCommand('copy');
-                showToast('已複製執貨單文字！');
-            });
-        }
-
-        function shareWhatsApp() {
-            const text = encodeURIComponent(document.getElementById('summaryText').value);
-            window.open(`https://wa.me/?text=${text}`, '_blank');
-        }
-
-        async function submitToGoogleSheet() {
-            if (!GOOGLE_SHEET_URL || GOOGLE_SHEET_URL.includes('請貼上你嘅網址')) {
-                showToast('請先喺 index.html 填入 Google Sheets 網址');
-                return;
-            }
-
-            const selectedItems = [];
-            DEFAULT_ITEMS.forEach(item => {
-                const o = orders[item.id];
-                if (o && o.qty > 0) {
-                    selectedItems.push({
-                        category: item.category,
-                        name: item.name,
-                        qty: o.qty
-                    });
-                }
-            });
-
-            if (selectedItems.length === 0) {
-                showToast('尚未選擇任何貨品');
-                return;
-            }
-
-            const payload = {
-                branch: document.getElementById('orderBranch').value.trim(),
-                date: document.getElementById('orderDate').value.trim(),
-                person: document.getElementById('orderPerson').value.trim(),
-                note: document.getElementById('orderNote').value.trim(),
-                items: selectedItems
-            };
-
-            const btn = document.getElementById('saveCloudBtn');
-            const originalText = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '⏳ 正在儲存到雲端...';
-
-            try {
-                // 使用 no-cors 避免瀏覽器阻擋 Google Apps Script 跨網域請求
-                await fetch(GOOGLE_SHEET_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(payload)
-                });
-                showToast(`已成功儲存 ${selectedItems.length} 項貨品到雲端！`);
-            } catch (err) {
-                console.error(err);
-                showToast('儲存失敗，請檢查網絡或網址設定');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = originalText;
-            }
-        }
-
-        function exportCSV() {
-            const rows = [['分類', '產品名稱', '數量']];
-            DEFAULT_ITEMS.forEach(item => {
-                const o = orders[item.id];
-                if (o && o.qty > 0) {
-                    rows.push([item.category, item.name, o.qty]);
-                }
-            });
-            if (rows.length === 1) {
-                showToast('尚未選擇任何貨品');
-                return;
-            }
-            const csvContent = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${DEFAULT_TITLE}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('已匯出 CSV 檔案');
-        }
-
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            toast.textContent = msg;
-            toast.classList.remove('opacity-0');
-            setTimeout(() => toast.classList.add('opacity-0'), 1800);
-        }
-
-        init();
-    </script>
-</body>
-</html>
+    function renderCatalog() {
+      const container = document.getElementById("categoriesContainer");
+      container.innerHTML = CATALOG.map(cat => {
