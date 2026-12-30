@@ -587,13 +587,15 @@
         });
 
         // ==================== 2. 狀態管理 ====================
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwmHdo_0meHIvpq8LbDP5Zv4CfDNKkgBnmCyfuFtXzr-gJ6kVj3mIqLp7SEnn0Uiri3/exec';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbw1Mj19TBLy-BeHgoB7-th2og5hXmen-BX0LOgM_exb1q-9VhasxKI1Q9TKQ15pJE3LhA/exec';
         let currentBranch = '上環';
         let selectedCategory = '全部';
         let showSelectedOnly = false;
         let cart = {}; // { 'A01': 10, ... }
         let ordersHistory = JSON.parse(localStorage.getItem('sophie_orders') || '[]');
-        let gasUrl = localStorage.getItem('sophie_gas_url') || DEFAULT_GAS_URL;
+        // 強制固定使用預設的 Google Apps Script 網址，避免舊裝置快取到舊網址
+        let gasUrl = DEFAULT_GAS_URL;
+        localStorage.setItem('sophie_gas_url', DEFAULT_GAS_URL);
         let currentCheckOrderId = null;
 
         // ==================== 3. 初始化 ====================
