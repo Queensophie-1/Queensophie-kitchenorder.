@@ -563,7 +563,11 @@
                     { name: '黑糖麻糬', unit: '包' },
                     { name: '白玉麻糬', unit: '包' },
                     { name: '黑色大垃圾袋', unit: '包' },
-                    { name: '毛巾', unit: '條' }
+                    { name: '毛巾', unit: '條' },
+                    { name: '雞隻', unit: '隻' },
+                    { name: 'QS牛油紙', unit: '疊' },
+                    { name: '大牛油紙', unit: '疊' },
+                    { name: '保鮮紙', unit: '條' }
                 ]
             }
         ];
@@ -583,7 +587,7 @@
         });
 
         // ==================== 2. 狀態管理 ====================
-        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzALCtl0zsxRLPsvzqNjyu-Mrmp_KwZFsd2-H3BzVrPYIeuenInZW1ScHnR9xFsriY-/exec';
+        const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwmHdo_0meHIvpq8LbDP5Zv4CfDNKkgBnmCyfuFtXzr-gJ6kVj3mIqLp7SEnn0Uiri3/exec';
         let currentBranch = '上環';
         let selectedCategory = '全部';
         let showSelectedOnly = false;
@@ -1116,8 +1120,20 @@
                 const badgeClass = o.checkStatus === '相符'
                     ? 'bg-emerald-100 text-emerald-700'
                     : (o.checkStatus === '有差異' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800');
+
+                // 整理該訂單的產品明細表格
+                const itemsRows = o.items.map(i => `
+                    <tr class="border-t border-stone-100">
+                        <td class="px-2.5 py-1.5 text-stone-500 whitespace-nowrap">${i.category || '-'}</td>
+                        <td class="px-2.5 py-1.5 font-medium text-stone-800">
+                            <span class="text-[11px] font-mono text-stone-400 mr-1">${i.code}</span>${i.name}
+                        </td>
+                        <td class="px-2.5 py-1.5 text-right font-bold text-amber-800 whitespace-nowrap">${i.qty} <span class="text-xs font-normal text-stone-500">${i.unit}</span></td>
+                    </tr>
+                `).join('');
+
                 return `
-                    <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-2">
+                    <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex items-center gap-2">
                                 <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-brand-dark text-white">${o.branch}</span>
@@ -1128,10 +1144,25 @@
                         </div>
                         <div class="text-sm text-stone-600 flex flex-wrap gap-x-4 gap-y-1">
                             <span><i class="fa-solid fa-user text-stone-400 mr-1"></i>${o.staff}</span>
-                            <span><i class="fa-solid fa-boxes-stacked text-stone-400 mr-1"></i>${o.items.length} 項產品</span>
+                            <span><i class="fa-solid fa-boxes-stacked text-stone-400 mr-1"></i>共 ${o.items.length} 項產品</span>
                             ${o.note ? `<span class="text-amber-700"><i class="fa-solid fa-note-sticky mr-1"></i>${o.note}</span>` : ''}
                         </div>
-                        <div class="pt-2 border-t border-stone-100 flex justify-end gap-2">
+                        <!-- 分類 / 產品 / 數量 明細表 -->
+                        <div class="bg-stone-50 rounded-xl border border-stone-200 overflow-hidden">
+                            <table class="w-full text-xs text-left">
+                                <thead class="bg-stone-100/80 text-stone-500 font-bold">
+                                    <tr>
+                                        <th class="px-2.5 py-1.5 w-20">分類</th>
+                                        <th class="px-2.5 py-1.5">產品</th>
+                                        <th class="px-2.5 py-1.5 text-right w-20">數量</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${itemsRows}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pt-1 flex justify-end gap-2">
                             <button onclick="goToCheckOrder('${o.id}')" class="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold hover:bg-stone-200 transition">
                                 <i class="fa-solid fa-check-double mr-1"></i>前往核對
                             </button>
@@ -1150,12 +1181,35 @@
             loadOrderForCheck();
         }
 
-        function deleteOrder(id) {
+        async function deleteOrder(id) {
+            const targetOrder = ordersHistory.find(o => o.id === id);
+            if (!targetOrder) return;
+
+            // 先從本機移除並更新畫面
             ordersHistory = ordersHistory.filter(o => o.id !== id);
             localStorage.setItem('sophie_orders', JSON.stringify(ordersHistory));
             renderHistory();
             populateCheckDropdown();
-            showToast('已刪除該筆歷史訂單');
+
+            // 同步通知 Google Sheets 雲端刪除
+            if (gasUrl) {
+                showToast('正在從雲端刪除訂單...');
+                try {
+                    const separator = gasUrl.includes('?') ? '&' : '?';
+                    const url = `${gasUrl}${separator}action=deleteOrder&id=${encodeURIComponent(id)}&branch=${encodeURIComponent(targetOrder.branch)}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.status === 'success') {
+                        showToast(`已刪除訂單 ${id}（本機與雲端已同步）`);
+                    } else {
+                        showToast('本機已刪除，但雲端刪除失敗：' + (data.message || ''), true);
+                    }
+                } catch (err) {
+                    showToast('本機已刪除，但連線雲端失敗', true);
+                }
+            } else {
+                showToast('已刪除該筆歷史訂單');
+            }
         }
 
         function exportHistoryCSV() {
